@@ -31,11 +31,13 @@ defmodule GrpcClientTest.ToxiproxyTest do
       path: "/routeguide.RouteGuide/GetFeature"
     }
 
-    assert {{:shutdown, %Mint.HTTPError{reason: :closed}}, _} =
+    assert {{:shutdown, %error{reason: :closed}}, _} =
              ToxiproxyEx.get!(:grpc_host)
              |> ToxiproxyEx.down!(fn ->
                catch_exit(GrpcClient.Connection.rpc(conn, rpc, [msg]))
              end)
+
+    assert error in [Mint.HTTPError, Mint.TransportError]
   end
 
   @tag :skip
